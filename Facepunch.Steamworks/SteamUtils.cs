@@ -30,6 +30,7 @@ namespace Steamworks
 			Dispatch.Install<LowBatteryPower_t>( x => OnLowBatteryPower?.Invoke( x.MinutesBatteryLeft ), server );
 			Dispatch.Install<SteamShutdown_t>( x => SteamClosed(), server );
 			Dispatch.Install<GamepadTextInputDismissed_t>( x => OnGamepadTextInputDismissed?.Invoke( x.Submitted ), server );
+			Dispatch.Install<FloatingGamepadTextInputDismissed_t>( x => OnFloatingGamepadTextInputDismissed?.Invoke(), server );
 		}
 
 		private static void SteamClosed()
@@ -59,6 +60,11 @@ namespace Steamworks
 		/// Invoked when Big Picture gamepad text input has been closed. Parameter is <see langword="true"/> if text was submitted, <see langword="false"/> if cancelled etc.
 		/// </summary>
 		public static event Action<bool> OnGamepadTextInputDismissed;
+
+		/// <summary>
+		/// Invoked when the floating keyboard opened by <see cref="ShowFloatingGamepadTextInput"/> has been closed.
+		/// </summary>
+		public static event Action OnFloatingGamepadTextInputDismissed;
 
 		/// <summary>
 		/// Returns the number of seconds since the application was active.
@@ -296,9 +302,22 @@ namespace Steamworks
 		/// </summary>
 		public static void SetGameLauncherMode( bool mode ) => Internal.SetGameLauncherMode( mode );
 
-		//public void ShowFloatingGamepadTextInput( TextInputMode mode, int left, int top, int width, int height )
-		//{
-		//	Internal.ShowFloatingGamepadTextInput( mode, left, top, width, height );
-		//}
+		/// <summary>
+		/// Opens a floating keyboard over the game content and sends OS keyboard keys directly to the game.
+		/// The text field position is in pixels, relative to the origin of the game window. Steam places the keyboard so that it does not cover the text field.
+		/// Returns <see langword="true"/> if the floating keyboard was shown.
+		/// </summary>
+		public static bool ShowFloatingGamepadTextInput( TextInputMode mode, int left, int top, int width, int height )
+		{
+			return Internal.ShowFloatingGamepadTextInput( mode, left, top, width, height );
+		}
+
+		/// <summary>
+		/// Closes the floating keyboard opened by <see cref="ShowFloatingGamepadTextInput"/>.
+		/// </summary>
+		public static bool DismissFloatingGamepadTextInput()
+		{
+			return Internal.DismissFloatingGamepadTextInput();
+		}
 	}
 }
